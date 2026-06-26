@@ -31,24 +31,23 @@ IPC_MD          = os.path.join(DATA_DIR, "ipc.md")
 # SESSION STATE
 # ---------------------------------
 
-if "dark_mode"   not in st.session_state:
-    st.session_state.dark_mode   = False
 if "active_page" not in st.session_state:
     st.session_state.active_page = "Home"
-
 # ---------------------------------
 # THEME TOKENS
 # ---------------------------------
 
-dark      = st.session_state.dark_mode
-BG_PAGE   = "#0f172a" if dark else "#f0f4f8"
-BG_CARD   = "#1e293b" if dark else "#ffffff"
-BG_SIDE   = "#0f172a" if dark else "#1a2744"
-TEXT_MAIN = "#f1f5f9" if dark else "#1e293b"
-TEXT_SUB  = "#94a3b8" if dark else "#64748b"
-BORDER    = "#334155" if dark else "#e2e8f0"
-ACCENT    = "#3b82f6"
-ACCENT_BG = "rgba(59,130,246,0.15)"
+BG_PAGE = "#FDF8F0"
+BG_CARD = "#FFFFFF"
+BG_SIDE = "#FFF4E1"
+
+TEXT_MAIN = "#2C2C2C"
+TEXT_SUB = "#6B7280"
+
+BORDER = "#E6DCC6"
+
+ACCENT = "#B45309"
+ACCENT_BG = "rgba(180,83,9,0.12)"
 
 # ---------------------------------
 # CSS  ── immune to system dark mode
@@ -57,20 +56,13 @@ ACCENT_BG = "rgba(59,130,246,0.15)"
 st.markdown(f"""
 <style>
 /* === Force light colour-scheme; override OS dark mode completely === */
-:root {{ color-scheme: light !important; }}
-@media (prefers-color-scheme: dark) {{
-    :root {{ color-scheme: light !important; }}
-    html, body {{ background-color: {BG_PAGE} !important; color: {TEXT_MAIN} !important; }}
-}}
+
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
 
 html, body, [class*="css"] {{
     font-family: 'Inter', sans-serif !important;
-    color-scheme: light !important;
 }}
-.stApp {{ background-color: {BG_PAGE} !important; }}
-
 /* === Sidebar === */
 section[data-testid="stSidebar"] > div:first-child {{
     background-color: {BG_SIDE} !important;
@@ -79,13 +71,13 @@ section[data-testid="stSidebar"] p,
 section[data-testid="stSidebar"] span,
 section[data-testid="stSidebar"] div,
 section[data-testid="stSidebar"] label {{
-    color: #e2e8f0 !important;
+    color: {TEXT_MAIN} !important;
 }}
 
 /* Nav buttons */
 section[data-testid="stSidebar"] .stButton > button {{
     background-color: transparent !important;
-    color: #cbd5e1 !important;
+    color: {TEXT_MAIN} !important;
     border: none !important;
     border-radius: 10px !important;
     text-align: left !important;
@@ -103,7 +95,7 @@ section[data-testid="stSidebar"] .stButton > button:hover {{
 }}
 section[data-testid="stSidebar"] .nav-active .stButton > button {{
     background-color: {ACCENT_BG} !important;
-    color: #60a5fa !important;
+    color: #2C2C2C !important;
     font-weight: 600 !important;
 }}
 
@@ -181,9 +173,9 @@ section[data-testid="stSidebar"] .nav-active .stButton > button {{
 
 /* === KB stats card === */
 .kb-card {{
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 12px; padding: 14px 16px; margin-top: 6px;
+   background:{BG_CARD}; 
+   border:1px solid {BORDER};
+   border-radius: 12px; padding: 14px 16px; margin-top: 6px;
 }}
 .kb-stat {{
     display: flex; justify-content: space-between;
@@ -234,8 +226,8 @@ section[data-testid="stSidebar"] .nav-active .stButton > button {{
 
 /* === Disclaimer === */
 .disclaimer {{
-    background: {"#1e3a5f" if dark else "#eff6ff"};
-    border: 1px solid {"#2563eb55" if dark else "#bfdbfe"};
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
     border-radius: 10px; padding: 12px 16px;
     font-size: 13px; color: {TEXT_SUB} !important;
     margin-top: 20px; display: flex; gap: 10px; align-items: flex-start;
@@ -259,8 +251,37 @@ section[data-testid="stSidebar"] .nav-active .stButton > button {{
     border-radius: 10px !important; color: {TEXT_MAIN} !important;
 }}
 div[data-testid="stExpander"] {{
-    background: {BG_CARD} !important; border: 1px solid {BORDER} !important;
+    background: {BG_CARD} !important;
+    border: 1px solid {BORDER} !important;
     border-radius: 12px !important;
+}}
+
+/* FIX THE EXPANDER TITLE */
+div[data-testid="stExpander"] summary {{
+    color: {TEXT_MAIN} !important;
+    font-weight: 600 !important;
+}}
+
+div[data-testid="stExpander"] summary p {{
+    color: {TEXT_MAIN} !important;
+}}
+
+div[data-testid="stExpander"] svg {{
+    color: {TEXT_MAIN} !important;
+}}
+section[data-testid="stSidebar"] * {{
+    color: #2C2C2C !important;
+}}
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] div,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] a {{
+    color: {TEXT_MAIN} !important;
+}}
+
+section[data-testid="stSidebar"] svg {{
+    color: #B45309 !important;
 }}
 </style>
 """, unsafe_allow_html=True)
@@ -606,12 +627,6 @@ if page == "About Project":
 # HOME PAGE
 # =============================================================================
 
-_, mode_col = st.columns([9, 1])
-with mode_col:
-    mode_label = "🌙 Dark" if not dark else "☀️ Light"
-    if st.button(mode_label, key="toggle_mode"):
-        st.session_state.dark_mode = not st.session_state.dark_mode
-        st.rerun()
 
 # Hero
 hero_col, img_col = st.columns([3, 2])
